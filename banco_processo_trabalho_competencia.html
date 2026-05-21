@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Questões OAB — Processo do Trabalho: Competência</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;min-height:100vh;padding:2rem 1rem;color:#1a1a1a}
+.page-header{max-width:780px;margin:0 auto 2rem}
+.tema-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;background:#4a1a00;color:#fff;border-radius:5px;padding:4px 12px;margin-bottom:.75rem}
+.page-title{font-size:26px;font-weight:800;color:#1a1a1a;line-height:1.2;margin-bottom:.4rem}
+.page-sub{font-size:14px;color:#888}
+.score-bar{max-width:780px;margin:0 auto 1.5rem;background:#fff;border-radius:12px;padding:1rem 1.5rem;display:flex;align-items:center;gap:1.5rem;box-shadow:0 1px 6px rgba(0,0,0,.06);flex-wrap:wrap}
+.score-item{text-align:center}
+.score-num{font-size:22px;font-weight:800;color:#1a1a1a;line-height:1}
+.score-label{font-size:11px;color:#999;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.score-num.acertos{color:#3B6D11}.score-num.erros{color:#A32D2D}
+.progress-wrap{flex:1;min-width:120px}
+.progress-track{background:#ede9e0;border-radius:99px;height:8px;overflow:hidden}
+.progress-fill{background:#4a1a00;height:8px;border-radius:99px;transition:width .4s ease;width:0}
+.progress-label{font-size:12px;color:#aaa;margin-top:4px}
+.nav-wrap{max-width:780px;margin:0 auto 1.5rem;display:flex;flex-wrap:wrap;gap:6px}
+.nav-btn{width:38px;height:38px;border-radius:8px;border:1.5px solid #ddd;background:#fff;font-size:13px;font-weight:600;color:#888;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.nav-btn:hover{border-color:#a05030;color:#4a1a00}
+.nav-btn.active{border-color:#4a1a00;background:#4a1a00;color:#fff}
+.nav-btn.correto{border-color:#639922;background:#EAF3DE;color:#3B6D11}
+.nav-btn.errado{border-color:#E24B4A;background:#FCEBEB;color:#A32D2D}
+.container{max-width:780px;margin:0 auto}
+.q-card{background:#fff;border-radius:16px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,.07);display:none;animation:fadeIn .2s ease}
+.q-card.visible{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+.q-num{font-size:12px;font-weight:700;background:#f4e6da;color:#4a1a00;border-radius:5px;padding:4px 10px}
+.q-exame{font-size:12px;color:#aaa}
+.q-titulo{font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:1rem;line-height:1.35}
+.enunciado{font-size:14px;line-height:1.8;color:#444;border-left:3px solid #4a1a00;padding:.875rem 1rem;margin-bottom:1.25rem;background:#faf9f7;border-radius:0 8px 8px 0}
+.comando{font-size:14px;font-weight:700;color:#4a1a00;margin-bottom:1rem}
+.alternativas{display:flex;flex-direction:column;gap:9px;margin-bottom:1.25rem}
+.alt-btn{display:flex;align-items:flex-start;gap:13px;background:#f8f7f4;border:1.5px solid #e5e2d9;border-radius:10px;padding:13px 15px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s,transform .1s;width:100%;font-family:inherit}
+.alt-btn:hover:not(:disabled){border-color:#a05030;background:#f4e6da;transform:translateX(2px)}
+.alt-btn:disabled{cursor:default}
+.alt-letter{font-size:12px;font-weight:700;color:#aaa;width:22px;height:22px;min-width:22px;border-radius:50%;border:1.5px solid #ccc;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s}
+.alt-text{font-size:14px;line-height:1.65;color:#333}
+.alt-btn.correct{background:#EAF3DE;border-color:#639922}
+.alt-btn.correct .alt-letter{background:#639922;border-color:#639922;color:#fff}
+.alt-btn.correct .alt-text{color:#27500A;font-weight:600}
+.alt-btn.wrong{background:#FCEBEB;border-color:#E24B4A}
+.alt-btn.wrong .alt-letter{background:#E24B4A;border-color:#E24B4A;color:#fff}
+.alt-btn.wrong .alt-text{color:#791F1F}
+.feedback{display:none;border-radius:10px;padding:1rem 1.25rem;font-size:14px;line-height:1.75;margin-bottom:1rem}
+.feedback.show{display:block}
+.feedback.acerto{background:#EAF3DE;border:1px solid #97C459;color:#27500A}
+.feedback.erro{background:#FCEBEB;border:1px solid #F09595;color:#791F1F}
+.fundamento-box{display:none;border-radius:10px;padding:1rem 1.25rem;font-size:13px;line-height:1.8;color:#2a0d00;border-left:3px solid #4a1a00;background:#f4e6da;margin-bottom:1rem}
+.fundamento-box.show{display:block}
+.fundamento-box h4{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#4a1a00;margin-bottom:.6rem}
+.caqui-box{display:none;border-radius:10px;padding:1rem 1.25rem;font-size:13px;line-height:1.8;color:#5a3e00;border-left:3px solid #e8a000;background:#fff8e6;margin-bottom:1rem}
+.caqui-box.show{display:block}
+.caqui-box h4{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#b87300;margin-bottom:.6rem}
+.card-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:.5rem}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:transparent;border:1.5px solid #ddd;border-radius:8px;padding:7px 16px;font-size:13px;font-family:inherit;color:#666;cursor:pointer;transition:all .15s;display:none}
+.btn.show{display:inline-flex;align-items:center;gap:5px}
+.btn.marrom{border-color:#a05030;color:#4a1a00}.btn.marrom:hover{background:#f4e6da}
+.btn.caqui{border-color:#e8a000;color:#b87300}.btn.caqui:hover{background:#fff8e6}
+.btn:hover{border-color:#4a1a00;color:#4a1a00}
+.status-text{font-size:12px;color:#aaa;font-style:italic}
+.pagination{display:flex;align-items:center;justify-content:space-between;margin-top:1.5rem;gap:10px}
+.pg-btn{background:#fff;border:1.5px solid #ddd;border-radius:9px;padding:9px 20px;font-size:14px;font-weight:600;font-family:inherit;color:#555;cursor:pointer;transition:all .15s}
+.pg-btn:hover{border-color:#4a1a00;color:#4a1a00}
+.pg-btn:disabled{opacity:.3;cursor:default}
+.pg-btn.primary{background:#4a1a00;border-color:#4a1a00;color:#fff}
+.pg-btn.primary:hover{background:#2f1000}
+.pg-info{font-size:13px;color:#aaa}
+@media(max-width:600px){body{padding:1rem .75rem}.q-card{padding:1.25rem}.page-title{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="page-header">
+  <span class="tema-badge">📌 Banco de Questões OAB — Processo do Trabalho</span>
+  <h1 class="page-title">Processo do Trabalho — Competência da Justiça do Trabalho</h1>
+  <p class="page-sub">10 questões — Exames de Ordem 2011 a 2025</p>
+</div>
+<div class="score-bar">
+  <div class="score-item"><div class="score-num" id="sc-total">0</div><div class="score-label">Respondidas</div></div>
+  <div class="score-item"><div class="score-num acertos" id="sc-acertos">0</div><div class="score-label">Acertos</div></div>
+  <div class="score-item"><div class="score-num erros" id="sc-erros">0</div><div class="score-label">Erros</div></div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label" id="progress-label">0 de 10 respondidas</div>
+  </div>
+</div>
+<div class="nav-wrap" id="nav-wrap"></div>
+<div class="container" id="questions-container"></div>
+<div class="container">
+  <div class="pagination">
+    <button class="pg-btn" id="btn-prev" onclick="navPage(-1)">← Anterior</button>
+    <span class="pg-info" id="pg-info">1 de 10</span>
+    <button class="pg-btn primary" id="btn-next" onclick="navPage(1)">Próxima →</button>
+  </div>
+</div>
+<script>
+const QUESTOES = [
+  {num:1, exame:"XLV Exame — 2025", titulo:"Exceção de Incompetência Territorial na Justiça do Trabalho", enunciado:"João Paulo trabalhou como vendedor em uma loja de calçados de 20/02/2022 a 30/01/2023, situada próxima de sua residência, no município de Duque de Caxias. Pela proximidade, menos de 50 metros de distância, João Paulo ia a pé para o serviço e não optou por receber vale-transporte. Ocorre que, ao ser dispensado, ajuizou ação trabalhista reclamando a concessão do benefício, ação que seu advogado distribuiu para o Município do Rio de Janeiro, indo para a 100ª Vara do Trabalho do Rio de Janeiro, que designou audiência presencial. A loja está localizada em Duque de Caxias e você, advogado(a) da loja, tem seu escritório na mesma cidade.", comando:"Sobre a competência territorial e a medida processual a ser adotada, assinale a afirmativa correta.", gabarito:"C", alt:{"A": "A ação poderá transcorrer no Rio de Janeiro, tendo sido essa a opção do empregado, pelo que se prorrogou a competência.", "B": "Deverá ser apresentada exceção de incompetência territorial em preliminar de contestação, podendo também ser suscitada oralmente no momento da audiência, antes da defesa.", "C": "Deverá ser apresentada petição de exceção de incompetência territorial até cinco dias após o recebimento da notificação citatória, em peça autônoma e antes da audiência.", "D": "Deverá ser apresentada exceção de incompetência territorial no ato da audiência em peça autônoma, mas junto com a apresentação da defesa, de modo a evitar eventual preclusão."}, fb:{"A": "Incorreta. A competência territorial na JT é fixada pelo local da prestação de serviços — não pela opção do empregado. Não há prorrogação automática pela escolha do autor.", "B": "Incorreta. Após a Reforma Trabalhista (Lei 13.467/2017), a exceção de incompetência territorial não é mais arguida oralmente em audiência nem em preliminar de contestação.", "C": "Correta! Art. 800 da CLT (redação da Reforma Trabalhista): a exceção de incompetência territorial deve ser apresentada em peça autônoma, no prazo de 5 dias da notificação, antes da audiência. A apresentação suspende o processo.", "D": "Incorreta. A exceção deve ser apresentada ANTES da audiência — não junto com a defesa na audiência. Apresentar junto com a defesa caracteriza preclusão temporal."}, fund:"Art. 651, CLT: competência fixada pelo local da prestação de serviços. Art. 800, CLT (Reforma Trabalhista — Lei 13.467/2017): exceção de incompetência territorial em peça autônoma, prazo de 5 dias da notificação, antes da audiência.", caqui:"A Reforma Trabalhista mudou completamente o rito da exceção de incompetência territorial. Antes: arguida oralmente em audiência. Depois: peça autônoma em 5 dias da notificação, ANTES da audiência. Se chegar na audiência sem ter apresentado antes, precluiu. O prazo é em dias úteis (art. 775, CLT)."},
+  {num:2, exame:"XLIV Exame — 2025", titulo:"Competência da Justiça do Trabalho — Quatro Ações", enunciado:"Você é advogado(a) de uma sociedade empresária que figura como ré em quatro ações na Justiça do Trabalho: uma sobre dispensa de empregado que aderiu a uma greve; outra sobre indenização por dano moral em razão de assédio moral praticado por superior hierárquico; a terceira sobre horas extras; e a quarta versa exclusivamente sobre cobrança de contribuições previdenciárias supostamente não efetuadas pelo empregador ao longo do contrato de trabalho de outro empregado.", comando:"Sobre a competência da Justiça do Trabalho nas quatro ações apresentadas, assinale a afirmativa correta.", gabarito:"D", alt:{"A": "A Justiça do Trabalho é competente para todos os pedidos formulados nas ações.", "B": "A competência para o pedido de indenização por danos morais é da Justiça Comum.", "C": "A Justiça do Trabalho não tem competência para os dissídios oriundos de direito de greve.", "D": "A Justiça do Trabalho é incompetente para julgar o pedido de cobrança de contribuições previdenciárias supostamente não efetuadas pelo empregador."}, fb:{"A": "Incorreta. A JT é competente para greve, dano moral e horas extras — mas NÃO para ação autônoma de cobrança previdenciária.", "B": "Incorreta. Dano moral decorrente da relação de trabalho (assédio moral de superior hierárquico) é expressamente competência da JT — art. 114, VI, CF.", "C": "Incorreta. Art. 114, II, CF: a JT tem competência para dissídios coletivos de greve e para ações individuais oriundas do direito de greve.", "D": "Correta! A JT pode EXECUTAR contribuições previdenciárias decorrentes de suas sentenças — mas não tem competência para ação autônoma cujo objeto exclusivo é cobrança de contribuições previdenciárias não recolhidas durante o contrato. Súmula Vinculante 53 do STF e jurisprudência do TST."}, fund:"Art. 114, I, II, VI e VIII, CF/88. Súmula Vinculante 53 do STF: a Justiça do Trabalho não tem competência para executar contribuições previdenciárias relativas ao período anterior à sua sentença. A JT executa contribuições previdenciárias decorrentes das suas próprias decisões — não cobra tributos de forma autônoma.", caqui:"Mapa da competência: JT julga greve (sim), dano moral trabalhista (sim), horas extras (sim). JT NÃO julga cobrança autônoma de INSS. A distinção é sutil mas crucial: a JT pode executar INSS decorrente de sua sentença, mas não tem competência para ação cujo único objeto é cobrar contribuição previdenciária de todo o contrato."},
+  {num:3, exame:"XL Exame — 2024", titulo:"Exceção de Incompetência Territorial — Prazo Pós-Reforma", enunciado:"Jeferson trabalhou em São Paulo de 2018 a 2023, quando foi dispensado sem justa causa e voltou para sua cidade de origem, Fortaleza. Entendendo ter realizado sobrejornada sem receber, Jeferson contratou um advogado em sua cidade, que ajuizou reclamação trabalhista distribuída a uma das Varas do Trabalho de Fortaleza/CE requerendo pagamento de horas extras. A ex-empregadora foi citada para audiência, que ocorrerá em quatro meses, mas pretende deslocar o feito para São Paulo, pois foi o único local da prestação de serviços e onde o autor foi contratado.", comando:"Na qualidade de advogado(a) da sociedade empresária, considerando os fatos e o que dispõe a CLT, assinale a afirmativa correta.", gabarito:"C", alt:{"A": "A sociedade empresária poderá apresentar a exceção de incompetência territorial até a audiência.", "B": "A sociedade empresária deve apresentar a exceção de incompetência territorial em até dez dias corridos, contados da citação.", "C": "A sociedade empresária deverá apresentar a exceção de incompetência territorial em cinco dias úteis, contados da citação.", "D": "Não se poderá apresentar exceção de incompetência territorial, porque a ação pode ser ajuizada no domicílio do autor, ainda que não coincida com o local da prestação dos serviços."}, fb:{"A": "Incorreta. Após a Reforma Trabalhista, a exceção não pode mais ser apresentada até a audiência — deve ser protocolada em peça autônoma ANTES da audiência, no prazo de 5 dias.", "B": "Incorreta. O prazo é de 5 dias ÚTEIS — não 10 dias corridos. A CLT conta prazos em dias úteis (art. 775, CLT).", "C": "Correta! Art. 800, CLT + art. 775, CLT: a exceção de incompetência territorial deve ser apresentada em peça autônoma, no prazo de 5 dias ÚTEIS, contados da notificação/citação, antes da audiência.", "D": "Incorreta. A regra geral da CLT é competência do local da prestação de serviços (art. 651, CLT) — não do domicílio do autor. Há exceções específicas (empregado que exerce atividade em lugar certo mas reside fora) que não se aplicam ao caso."}, fund:"Art. 651, CLT: competência pelo local da prestação de serviços. Art. 800, CLT (Lei 13.467/2017): exceção em peça autônoma. Art. 775, CLT: prazos processuais trabalhistas contados em dias úteis.", caqui:"Dois detalhes que a banca cobra aqui: (1) o prazo é de 5 dias — não 10; (2) são dias ÚTEIS — não corridos. A CLT, após a Reforma, conta prazos em dias úteis (art. 775). E a regra é local da prestação de serviços — não domicílio do autor. Jeferson pode até morar em Fortaleza agora, mas trabalhou em SP: a competência é de SP."},
+  {num:4, exame:"XXXV Exame — 2022", titulo:"Competência Material da Justiça do Trabalho — Penalidades Administrativas", enunciado:"Seu escritório atua exclusivamente na área trabalhista e participará de uma licitação a ser realizada por uma grande empresa pública para escolha de escritórios de advocacia das mais diversas áreas de atuação. Assim sendo, a fim de elaborar a proposta a ser enviada para licitação, você foi incumbido de indicar quais processos seriam da competência da Justiça do Trabalho, diante do entendimento jurisprudencial consolidado do TST e da CF/88.", comando:"São da competência da Justiça do Trabalho", gabarito:"A", alt:{"A": "As ações relativas às penalidades administrativas impostas aos empregadores pelos órgãos de fiscalização das relações de trabalho.", "B": "As causas que envolvam servidores públicos estatutários e os entes de direito público interno.", "C": "Os conflitos de competência instaurados entre juízes do trabalho e juízes de direito da justiça comum estadual.", "D": "As ações que visem a determinar o recolhimento de todas as contribuições previdenciárias oriundas da relação de emprego."}, fb:{"A": "Correta! Art. 114, VII, CF/88: compete à JT processar e julgar as ações relativas às penalidades administrativas impostas aos empregadores pelos órgãos de fiscalização das relações de trabalho (Auditoria Fiscal do Trabalho, Ministério do Trabalho etc.).", "B": "Incorreta. Servidores públicos estatutários vinculados a entes de direito público: competência da Justiça Comum, conforme entendimento consolidado do STF.", "C": "Incorreta. Conflito de competência entre juiz trabalhista e juiz de direito estadual: competência do STJ (art. 105, I, 'd', CF), por envolverem tribunais distintos.", "D": "Incorreta. A JT não possui competência para executar TODAS as contribuições previdenciárias oriundas da relação de emprego — apenas as decorrentes de suas próprias sentenças."}, fund:"Art. 114, VII, CF/88: ações relativas a penalidades administrativas dos órgãos de fiscalização trabalhista são da JT. Art. 105, I, 'd', CF: conflito entre JT e Justiça Comum = STJ. Súmula Vinculante 53, STF: limitação da competência previdenciária da JT.", caqui:"Art. 114 da CF traz a lista da competência da JT. Penalidade administrativa de fiscal do trabalho = JT (inciso VII). Servidores estatutários = Justiça Comum (STF fechou essa questão). Conflito entre JT e juiz estadual = STJ (não é o TRT nem o TST). INSS autônomo = JT não tem competência."},
+  {num:5, exame:"XXIX Exame — 2019", titulo:"Competência da Justiça do Trabalho em Situações Diversas", enunciado:"Considere as situações: I. Victor é artista mirim e precisa de autorização judicial para participar de peça cinematográfica como ator coadjuvante. II. A empresa FFX Ltda. foi multada por auditor fiscal do trabalho e deseja anular judicialmente o auto de infração, alegando vícios e nulidades. III. O empregado Regis teve concedido pelo INSS auxílio-doença comum, mas entende que deveria receber auxílio-doença acidentário, pretendendo a conversão judicial do benefício. IV. Jonilson, advogado, foi contratado para ajuizar ação de despejo, mas não recebeu os honorários contratuais ajustados com o cliente.", comando:"Diante da norma de regência acerca da competência, assinale a opção que indica quem deverá ajuizar ação na Justiça do Trabalho para ver seu pleito atendido.", gabarito:"D", alt:{"A": "Victor e Jonilson.", "B": "Regis e a empresa FFX Ltda.", "C": "Victor e Regis.", "D": "Apenas a empresa FFX Ltda."}, fb:{"A": "Incorreta. Victor precisa de autorização da Vara da Infância e Juventude (Justiça Comum) — não da JT. Jonilson cobra honorários de cliente — matéria civil, Justiça Comum.", "B": "Incorreta. Regis discute benefício previdenciário contra o INSS — Justiça Federal (art. 109, I, CF). FFX Ltda. é a única da JT.", "C": "Incorreta. Victor vai para a Infância e Juventude; Regis vai para a Justiça Federal.", "D": "Correta! Apenas a FFX Ltda.: a ação anulatória de auto de infração lavrado por auditor fiscal do trabalho é da competência da JT (art. 114, VII, CF). Victor = Vara da Infância. Regis = Justiça Federal (INSS). Jonilson = Justiça Comum (honorários civis)."}, fund:"Art. 114, VII, CF/88: JT julga penalidades dos órgãos fiscalizadores do trabalho. Art. 109, I, CF: ações contra o INSS = Justiça Federal. ECA: autorização de trabalho artístico infantil = Vara da Infância e Juventude. Honorários advocatícios civis = Justiça Comum.", caqui:"Nem tudo que tem trabalho vai para a JT. Regra: relação de trabalho = JT. Exceções clássicas: (1) servidor estatutário = Justiça Comum; (2) benefício do INSS = Justiça Federal; (3) honorários advocatícios civis = Justiça Comum; (4) autorização de trabalho infantil artístico = Vara da Infância. A FFX é a única da JT — multa do fiscal do trabalho."},
+  {num:6, exame:"XXI Exame — 2016", titulo:"Competência da Justiça do Trabalho para Executar Contribuições Previdenciárias", enunciado:"De acordo com o entendimento consolidado do Supremo Tribunal Federal e do Tribunal Superior do Trabalho, assinale a opção que apresenta situação em que a Justiça do Trabalho possui competência para executar as contribuições devidas ao INSS.", comando:"Assinale a opção correta.", gabarito:"B", alt:{"A": "Reclamação na qual se postulou, com sucesso, o reconhecimento de vínculo empregatício.", "B": "Ação trabalhista na qual se deferiu o pagamento de diferença por equiparação salarial.", "C": "Demanda na qual o empregado teve a CTPS assinada mas não teve o INSS recolhido durante todo o contrato.", "D": "Reclamação trabalhista na qual foi reconhecido o pagamento de salário à margem dos contracheques."}, fb:{"A": "Incorreta. O mero reconhecimento de vínculo empregatício, sem condenação pecuniária correspondente, não confere competência à JT para executar contribuições previdenciárias de todo o período. O STF restringe a competência às verbas objeto da condenação.", "B": "Correta! Quando a JT condena ao pagamento de diferenças salariais (como na equiparação salarial), essas verbas têm natureza salarial e geram incidência de contribuição previdenciária. A JT pode executar as contribuições decorrentes dessas verbas condenadas.", "C": "Incorreta. A ausência de recolhimento previdenciário durante o contrato, sem condenação pecuniária correspondente, não autoriza execução autônoma pela JT. A competência é da Receita Federal/Justiça Federal para cobrança tributária autônoma.", "D": "Incorreta conforme entendimento da época: o reconhecimento de salário 'por fora' sem condenação pecuniária específica não gera automaticamente competência executória ampla da JT sobre todo o período contratual."}, fund:"Art. 114, VIII, CF/88 + Súmula Vinculante 53, STF + Súmula 368, TST: a JT executa contribuições previdenciárias decorrentes de suas sentenças — apenas sobre as verbas objeto da condenação, não sobre todo o contrato.", caqui:"A fórmula é: JT condena a pagar verbas salariais = JT executa o INSS dessas verbas. Mas JT não vira órgão arrecadador do INSS para cobrar todo o período do contrato. A competência executória é restrita ao que foi objeto da condenação. Equiparação salarial gerou condenação em diferenças salariais = verbas salariais = INSS incide = JT executa."},
+  {num:7, exame:"XVII Exame — 2015", titulo:"Competência da Justiça do Trabalho na Falência", enunciado:"A sociedade empresária Beta S.A. teve a falência decretada durante a tramitação de uma reclamação trabalhista, fato devidamente informado ao juízo. Depois de julgado procedente em parte o pedido de diferenças de horas extras e parcelas rescisórias, nenhuma das partes recorreu da sentença, que transitou em julgado. Teve, então, início a execução, com apresentação dos cálculos pelo autor e posterior homologação pelo juiz.", comando:"Diante da situação, assinale a afirmativa correta.", gabarito:"B", alt:{"A": "Há equívoco, pois, a partir da decretação da falência, a ação trabalhista passa a ser da competência do juízo falimentar, que deve proferir a sentença.", "B": "O pagamento do valor homologado deverá ser feito no juízo da falência, que é universal.", "C": "A execução será feita diretamente na Justiça do Trabalho, porque o título executivo foi criado pelo Juiz do Trabalho.", "D": "Essa é a única hipótese de competência concorrente, ou seja, poderá ser executado tanto na Justiça do Trabalho quanto na Justiça comum."}, fb:{"A": "Incorreta. A JT mantém competência para processar, instruir, julgar e liquidar o crédito trabalhista mesmo após a decretação da falência. O que migra para o juízo falimentar é apenas a execução patrimonial.", "B": "Correta! Art. 6º, §2º, Lei 11.101/2005: após liquidado o crédito na JT, o valor deve ser habilitado no juízo universal da falência para pagamento. O juízo falimentar é universal e concentra arrecadação de bens e pagamento de credores.", "C": "Incorreta. A execução patrimonial contra massa falida não permanece na JT — o credor deve habilitar o crédito no juízo da falência.", "D": "Incorreta. Não há competência concorrente — a execução vai necessariamente para o juízo falimentar."}, fund:"Art. 6º, §2º, Lei 11.101/2005 (Lei de Falências): decretada a falência, as ações trabalhistas prosseguem na JT até a apuração do crédito, que depois é habilitado no juízo universal da falência para pagamento.", caqui:"Na falência, a JT processa e julga — mas não executa. Divide-se assim: conhecimento, sentença e liquidação = JT. Execução patrimonial = juízo falimentar (que é universal, concentra todos os credores). É como se a JT calculasse a conta e a falência pagasse. O credor trabalhista tem preferência na ordem de pagamento, mas precisa habilitar o crédito na falência."},
+  {num:8, exame:"XIII Exame — 2014", titulo:"Competência da Justiça do Trabalho e Trabalhador Avulso", enunciado:"Pedro, estivador, portanto trabalhador avulso, está insatisfeito com os repasses que lhe são feitos pelos trabalhos no Porto de Tubarão. Pretende ajuizar ação em face do operador portuário e do Órgão Gestor de Mão de Obra (OGMO). Como advogado de Pedro, indique a Justiça competente para o processamento e julgamento da demanda a ser proposta.", comando:"Assinale a afirmativa correta.", gabarito:"B", alt:{"A": "Justiça Comum Federal, dado que o avulso não tem vínculo de emprego com os réus e a matéria portuária é de âmbito nacional.", "B": "Justiça do Trabalho.", "C": "Justiça Comum Estadual, pela ausência de relação empregatícia, sendo o avulso uma espécie de trabalhador autônomo.", "D": "Poderá optar pela Justiça Comum Estadual ou Justiça do Trabalho, caso pretenda o reconhecimento de vínculo de emprego."}, fb:{"A": "Incorreta. A JT não exige vínculo empregatício para ser competente. A ausência de vínculo formal não desloca a competência para a Justiça Federal.", "B": "Correta! Art. 114, I, CF/88: a JT julga ações oriundas da relação de TRABALHO — não exige relação de EMPREGO. O trabalhador avulso mantém relação de trabalho e suas demandas são da JT.", "C": "Incorreta. Trabalhador avulso não é autônomo. E mesmo que fosse, após a EC 45/2004, autônomos também têm suas demandas julgadas pela JT.", "D": "Incorreta. Não há competência opcional — a JT é a competente, independentemente de haver ou não pedido de reconhecimento de vínculo."}, fund:"Art. 114, I, CF/88 (redação da EC 45/2004): a JT processa e julga ações oriundas da relação de trabalho — não apenas de emprego. Art. 643, CLT: trabalhador avulso = JT. A EC 45/2004 ampliou a competência de relação de emprego para relação de trabalho.", caqui:"A EC 45/2004 foi revolucionária: expandiu a competência da JT de relação de EMPREGO para relação de TRABALHO. Trabalhador avulso, autônomo, eventual — todos vão para a JT se a discussão envolver a relação de trabalho. Pedro é avulso mas tem relação de trabalho com o operador portuário e o OGMO. JT é a competente — sem opção."},
+  {num:9, exame:"VIII Exame — 2012", titulo:"Conflito de Competência na Justiça do Trabalho", enunciado:"Se for instalado conflito de competência positivo entre dois juízes do Trabalho do Estado de Pernambuco, qual será o órgão competente para julgá-lo?", comando:"Assinale a alternativa correta.", gabarito:"C", alt:{"A": "O TST.", "B": "O STJ.", "C": "O TRT de Pernambuco.", "D": "O STF."}, fb:{"A": "Incorreta. O TST julga conflitos entre TRTs distintos — não conflitos entre juízes vinculados ao mesmo TRT.", "B": "Incorreta. O STJ julga conflitos entre tribunais de diferentes ramos do Judiciário (ex.: JT e Justiça Estadual) — não conflitos internos de um mesmo TRT.", "C": "Correta! Art. 808, CLT + art. 96, I, 'a', CF/88: conflito de competência entre juízes vinculados ao mesmo Tribunal Regional do Trabalho é julgado pelo próprio TRT. Pernambuco pertence ao TRT da 6ª Região — ele resolve o conflito.", "D": "Incorreta. O STF julga conflitos envolvendo tribunais superiores ou entre tribunais de diferentes ramos — não conflitos internos de TRT."}, fund:"Art. 808, CLT: conflito de competência entre juízes vinculados ao mesmo TRT = o próprio TRT resolve. Conflito entre TRTs diferentes = TST. Conflito entre JT e Justiça Comum = STJ.", caqui:"Regra de ouro para conflitos de competência trabalhistas: mesmo TRT = o TRT resolve. TRTs diferentes = TST resolve. JT vs Justiça Comum = STJ resolve. Aplique a lógica: os dois juízes são de Pernambuco, vinculados ao mesmo tribunal (TRT 6ª Região). O próprio TRT resolve internamente."},
+  {num:10, exame:"V Exame — 2011", titulo:"Competência Material da Justiça do Trabalho", enunciado:"Com relação à competência material da Justiça do Trabalho, é correto afirmar que", comando:"Assinale a afirmativa correta.", gabarito:"D", alt:{"A": "Não compete à Justiça do Trabalho, mas à Justiça Federal, o julgamento de ação anulatória de auto de infração lavrado por auditor fiscal do trabalho.", "B": "É da competência da Justiça do Trabalho o julgamento das ações ajuizadas em face da Previdência Social que versem sobre litígios ou medidas cautelares relativos a acidentes do trabalho.", "C": "De acordo com o entendimento do Superior Tribunal de Justiça, é da competência da Justiça do Trabalho processar e julgar a ação de cobrança ajuizada por profissional liberal contra cliente.", "D": "A Justiça do Trabalho é competente para julgar ação ajuizada por sindicato de categoria profissional em face de determinada empresa para que esta seja condenada a repassar-lhe as contribuições assistenciais descontadas dos salários dos empregados sindicalizados."}, fb:{"A": "Incorreta. Ação anulatória de auto de infração lavrado por auditor fiscal do trabalho é competência da JUSTIÇA DO TRABALHO (art. 114, VII, CF/88) — não da Justiça Federal.", "B": "Incorreta. Ações de acidente do trabalho em face da Previdência Social são da Justiça Comum Estadual (art. 109, I, CF/88 a contrario sensu — a União não figura como parte). Ações acidentárias contra empregadores são da JT.", "C": "Incorreta. Cobrança de honorários advocatícios por profissional liberal contra cliente tem natureza civil — competência da Justiça Comum, conforme entendimento do STJ.", "D": "Correta! Art. 114, III, CF/88: a JT julga ações sobre representação sindical, contribuições sindicais e assistenciais decorrentes da relação coletiva de trabalho. Ação de sindicato para receber contribuições assistenciais descontadas dos salários = competência da JT."}, fund:"Art. 114, I, III e VII, CF/88: JT julga relações de trabalho, questões sindicais e penalidades administrativas trabalhistas. Art. 109, I, CF/88: Justiça Federal julga causas em que a União é parte. Ações acidentárias: Súmula 15, STJ — competência da Justiça Estadual Comum.", caqui:"Questão com quatro afirmativas, cada uma testando uma regra diferente. A que pega mais candidatos é a A: muita gente acha que auto de infração do fiscal do trabalho vai para a Justiça Federal — não vai, vai para a JT (art. 114, VII, CF). A correta é D: sindicato cobrando contribuição assistencial da empresa = relação sindical = JT (art. 114, III, CF)."},
+];
+
+let current=0;
+const estado=Array(QUESTOES.length).fill(null);
+
+function init(){
+  const nav=document.getElementById('nav-wrap');
+  const cont=document.getElementById('questions-container');
+  QUESTOES.forEach((q,i)=>{
+    const nb=document.createElement('button');
+    nb.className='nav-btn'+(i===0?' active':'');
+    nb.textContent=i+1;nb.onclick=()=>goTo(i);nb.id='nav-'+i;
+    nav.appendChild(nb);
+    const card=document.createElement('div');
+    card.className='q-card'+(i===0?' visible':'');card.id='card-'+i;
+    card.innerHTML=buildCard(q,i);cont.appendChild(card);
+  });
+  updatePagination();updateScore();
+}
+
+function buildCard(q,i){
+  const alts=Object.entries(q.alt).map(([l,t])=>`<button class="alt-btn" onclick="responder(${i},'${l}',this)" data-letra="${l}"><span class="alt-letter">${l}</span><span class="alt-text">${t}</span></button>`).join('');
+  return `<div class="q-header"><span class="q-num">Questão ${q.num}</span>${q.exame?`<span class="q-exame">${q.exame}</span>`:''}</div>
+    <h2 class="q-titulo">${q.titulo}</h2>
+    <div class="enunciado">${q.enunciado}</div>
+    <p class="comando">${q.comando}</p>
+    <div class="alternativas" id="alts-${i}">${alts}</div>
+    <div class="feedback" id="fb-${i}"></div>
+    <div class="fundamento-box" id="fund-${i}"><h4>📖 Fundamento legal</h4>${q.fund}</div>
+    <div class="caqui-box" id="caqui-${i}"><h4>🍊 Explicação didática do Professor Caqui</h4>${q.caqui}</div>
+    <div class="card-actions"><div class="btn-group">
+      <button class="btn marrom" id="btn-fund-${i}" onclick="toggleFund(${i})">Ver fundamento legal</button>
+      <button class="btn caqui" id="btn-caqui-${i}" onclick="toggleCaqui(${i})">Explicação do Prof. Caqui</button>
+      <button class="btn" id="btn-reset-${i}" onclick="resetQ(${i})">↺ Tentar novamente</button>
+    </div><span class="status-text" id="status-${i}"></span></div>`;
+}
+
+function responder(idx,letra,btn){
+  if(estado[idx]!==null)return;
+  estado[idx]=letra;
+  const q=QUESTOES[idx];
+  document.querySelectorAll(`#alts-${idx} .alt-btn`).forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.letra===q.gabarito)b.classList.add('correct');
+    if(b.dataset.letra===letra&&letra!==q.gabarito)b.classList.add('wrong');
+  });
+  const acertou=letra===q.gabarito;
+  const fb=document.getElementById('fb-'+idx);
+  fb.className='feedback show '+(acertou?'acerto':'erro');
+  fb.innerHTML=`<strong>${acertou?'✓ Correta!':'✗ Incorreta.'}</strong> ${q.fb[letra]}`;
+  document.getElementById('status-'+idx).textContent=acertou?'Acerto!':'Gabarito: '+q.gabarito;
+  document.getElementById('btn-reset-'+idx).className='btn show';
+  document.getElementById('btn-fund-'+idx).className='btn marrom show';
+  document.getElementById('btn-caqui-'+idx).className='btn caqui show';
+  const navBtn=document.getElementById('nav-'+idx);
+  navBtn.classList.remove('active');navBtn.classList.add(acertou?'correto':'errado');
+  if(idx===current)navBtn.classList.add('active');
+  updateScore();
+}
+
+function toggleFund(idx){
+  const box=document.getElementById('fund-'+idx);
+  const btn=document.getElementById('btn-fund-'+idx);
+  const v=box.classList.contains('show');
+  box.className=v?'fundamento-box':'fundamento-box show';
+  btn.textContent=v?'Ver fundamento legal':'Ocultar fundamento';
+}
+
+function toggleCaqui(idx){
+  const box=document.getElementById('caqui-'+idx);
+  const btn=document.getElementById('btn-caqui-'+idx);
+  const v=box.classList.contains('show');
+  box.className=v?'caqui-box':'caqui-box show';
+  btn.textContent=v?'Explicação do Prof. Caqui':'Ocultar explicação';
+}
+
+function resetQ(idx){
+  estado[idx]=null;
+  document.querySelectorAll(`#alts-${idx} .alt-btn`).forEach(b=>{b.disabled=false;b.className='alt-btn';});
+  document.getElementById('fb-'+idx).className='feedback';
+  document.getElementById('fund-'+idx).className='fundamento-box';
+  document.getElementById('btn-fund-'+idx).className='btn marrom';
+  document.getElementById('btn-fund-'+idx).textContent='Ver fundamento legal';
+  document.getElementById('caqui-'+idx).className='caqui-box';
+  document.getElementById('btn-caqui-'+idx).className='btn caqui';
+  document.getElementById('btn-caqui-'+idx).textContent='Explicação do Prof. Caqui';
+  document.getElementById('btn-reset-'+idx).className='btn';
+  document.getElementById('status-'+idx).textContent='';
+  document.getElementById('nav-'+idx).className='nav-btn'+(idx===current?' active':'');
+  updateScore();
+}
+
+function goTo(idx){
+  document.getElementById('card-'+current).classList.remove('visible');
+  document.getElementById('nav-'+current).classList.remove('active');
+  current=idx;
+  document.getElementById('card-'+current).classList.add('visible');
+  document.getElementById('nav-'+current).classList.add('active');
+  updatePagination();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function navPage(dir){const next=current+dir;if(next>=0&&next<QUESTOES.length)goTo(next);}
+
+function updatePagination(){
+  document.getElementById('pg-info').textContent=(current+1)+' de '+QUESTOES.length;
+  document.getElementById('btn-prev').disabled=current===0;
+  document.getElementById('btn-next').disabled=current===QUESTOES.length-1;
+}
+
+function updateScore(){
+  const respondidas=estado.filter(e=>e!==null).length;
+  const acertos=estado.filter((e,i)=>e===QUESTOES[i].gabarito).length;
+  const erros=respondidas-acertos;
+  document.getElementById('sc-total').textContent=respondidas;
+  document.getElementById('sc-acertos').textContent=acertos;
+  document.getElementById('sc-erros').textContent=erros;
+  const pct=Math.round((respondidas/QUESTOES.length)*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=respondidas+' de '+QUESTOES.length+' respondidas';
+}
+
+init();
+</script>
+</body>
+</html>
